@@ -1,0 +1,6 @@
+{
+  "name": "IronCore Gym Management System",
+  "description": "Olympus Fitness Gym management system with real-time Firebase Firestore database persistence, daily attendance tracking, hydration inventory, POS sales, and direct Philippine bank transfer payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

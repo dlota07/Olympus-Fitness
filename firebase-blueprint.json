@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectId": "olympus-fitness-916c3",
+  "entities": {
+    "olympus_users": {
+      "description": "Olympus Fitness Gym members and admin staff user accounts",
+      "fields": {
+        "id": { "type": "string", "description": "Unique user identifier" },
+        "fullName": { "type": "string", "description": "Full name of member" },
+        "email": { "type": "string", "description": "Email address" },
+        "phone": { "type": "string", "description": "Philippine mobile number (+63)" },
+        "role": { "type": "string", "description": "admin or member" },
+        "membershipType": { "type": "string", "description": "Pass or VIP tier" },
+        "membershipStatus": { "type": "string", "description": "Paid, Pending, or Expired" },
+        "feeAmount": { "type": "number", "description": "Membership fee in PHP" },
+        "balanceDue": { "type": "number", "description": "Outstanding balance in PHP" },
+        "loyaltyPoints": { "type": "number", "description": "Accumulated reward points" },
+        "joinDate": { "type": "string", "description": "Join date ISO string" }
+      }
+    },
+    "olympus_attendance": {
+      "description": "Daily in and out gym attendance records ordered by timestamp",
+      "fields": {
+        "id": { "type": "string", "description": "Attendance record id" },
+        "memberId": { "type": "string", "description": "Member reference id" },
+        "memberName": { "type": "string", "description": "Member full name" },
+        "membershipType": { "type": "string", "description": "Plan type" },
+        "paymentStatus": { "type": "string", "description": "Paid or Pending" },
+        "checkInTime": { "type": "string", "description": "Time of entry (e.g. 08:00 AM)" },
+        "checkOutTime": { "type": "string", "description": "Time of exit" },
+        "date": { "type": "string", "description": "Date YYYY-MM-DD" },
+        "status": { "type": "string", "description": "Inside or Completed" }
+      }
+    },
+    "olympus_products": {
+      "description": "Gym hydration beverages, nutrition bars, and pro-shop workout gear",
+      "fields": {
+        "id": { "type": "string", "description": "Product SKU id" },
+        "name": { "type": "string", "description": "Item name" },
+        "category": { "type": "string", "description": "Hydration, Nutrition, Gear, Pass" },
+        "price": { "type": "number", "description": "Selling price in Philippine Peso (PHP ₱)" },
+        "costPrice": { "type": "number", "description": "Cost price in PHP" },
+        "stock": { "type": "number", "description": "Current stock count" },
+        "discountPercent": { "type": "number", "description": "Discount percentage" }
+      }
+    },
+    "olympus_sales": {
+      "description": "Daily POS checkout transactions and receipts",
+      "fields": {
+        "id": { "type": "string", "description": "Sale transaction id" },
+        "receiptNumber": { "type": "string", "description": "Official receipt number" },
+        "total": { "type": "number", "description": "Total amount in PHP ₱" },
+        "paymentMethod": { "type": "string", "description": "Cash, Bank Transfer, GCash/Maya" },
+        "date": { "type": "string", "description": "Date of transaction" }
+      }
+    },
+    "olympus_payments": {
+      "description": "Direct bank and e-wallet payment transfer reference submissions",
+      "fields": {
+        "id": { "type": "string", "description": "Payment proof submission id" },
+        "memberId": { "type": "string", "description": "Member id" },
+        "amount": { "type": "number", "description": "Transferred amount in PHP" },
+        "referenceNumber": { "type": "string", "description": "BDO/GCash/Maya reference number" },
+        "status": { "type": "string", "description": "Pending, Approved, Rejected" }
+      }
+    },
+    "olympus_workouts": {
+      "description": "Monthly workout routines, exercise planner, sets and reps tracking",
+      "fields": {
+        "id": { "type": "string", "description": "Workout id" },
+        "memberId": { "type": "string", "description": "Member id" },
+        "dayOfWeek": { "type": "string", "description": "Scheduled weekday" }
+      }
+    },
+    "olympus_bmi": {
+      "description": "Age-based Body Mass Index, BMR, and body composition logs",
+      "fields": {
+        "id": { "type": "string", "description": "BMI record id" },
+        "memberId": { "type": "string", "description": "Member id" },
+        "bmi": { "type": "number", "description": "Calculated BMI index" },
+        "category": { "type": "string", "description": "BMI weight category" }
+      }
+    },
+    "olympus_rewards": {
+      "description": "Loyalty reward catalog, discounts, and point redemption vouchers",
+      "fields": {
+        "id": { "type": "string", "description": "Reward id" },
+        "title": { "type": "string", "description": "Reward title" },
+        "pointsCost": { "type": "number", "description": "Points required" },
+        "code": { "type": "string", "description": "Voucher promo code" }
+      }
+    },
+    "olympus_settings": {
+      "description": "Gym business details and Philippine bank transfer credentials",
+      "fields": {
+        "gymName": { "type": "string", "description": "OLYMPUS FITNESS GYM" },
+        "currencySymbol": { "type": "string", "description": "₱" }
+      }
+    }
+  }
+}
