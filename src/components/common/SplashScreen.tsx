@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { OlympusLogo } from './OlympusLogo';
+import gymLoginSilhouette from '../../assets/images/gym_login_silhouette_1797070708844.jpg';
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -20,7 +21,7 @@ export function SplashScreen({ onComplete, durationMs = 1500 }: SplashScreenProp
       {/* Full-bleed Gym Workout Silhouette Background (matching Sign In screen) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <img
-          src="/src/assets/images/gym_login_silhouette_1797070708844.jpg"
+          src={gymLoginSilhouette}
           alt="Athletes working out in gym silhouette"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center opacity-55"

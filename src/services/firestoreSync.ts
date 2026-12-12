@@ -71,19 +71,23 @@ export function getSyncStatus(): SyncState {
   return { ...syncState };
 }
 
-// Remove undefined values recursively so Firestore setDoc never rejects optional/cleared fields
-function stripUndefined<T extends Record<string, any>>(obj: T): Record<string, any> {
-  const cleaned: Record<string, any> = {};
-  Object.entries(obj).forEach(([key, value]) => {
-    if (value !== undefined) {
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        cleaned[key] = stripUndefined(value);
-      } else {
-        cleaned[key] = value;
+// Deeply strip undefined values across objects AND nested arrays so Firestore setDoc never throws on optional fields
+function sanitizeForFirestore<T>(input: T): T {
+  if (Array.isArray(input)) {
+    return input
+      .filter((item) => item !== undefined)
+      .map((item) => sanitizeForFirestore(item)) as unknown as T;
+  }
+  if (input && typeof input === 'object') {
+    const cleaned: Record<string, any> = {};
+    Object.entries(input as Record<string, any>).forEach(([key, value]) => {
+      if (value !== undefined) {
+        cleaned[key] = sanitizeForFirestore(value);
       }
-    }
-  });
-  return cleaned;
+    });
+    return cleaned as T;
+  }
+  return input;
 }
 
 // Helpers to save individual records to Firestore in real-time
@@ -91,7 +95,7 @@ export async function firestoreSaveUser(user: User): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.USERS, user.id);
     // Use overwrite (not merge) with sanitized payload so cleared fields like assignedCoachId are actually removed
-    await setDoc(ref, stripUndefined(user));
+    await setDoc(ref, sanitizeForFirestore(user));
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving user:', err);
@@ -102,7 +106,7 @@ export async function firestoreSaveUser(user: User): Promise<void> {
 export async function firestoreSaveAttendance(record: AttendanceRecord): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.ATTENDANCE, record.id);
-    await setDoc(ref, record, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(record), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving attendance:', err);
@@ -113,7 +117,7 @@ export async function firestoreSaveAttendance(record: AttendanceRecord): Promise
 export async function firestoreSaveProduct(product: ProductItem): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.PRODUCTS, product.id);
-    await setDoc(ref, product, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(product), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving product:', err);
@@ -134,7 +138,7 @@ export async function firestoreDeleteProduct(id: string): Promise<void> {
 export async function firestoreSaveSale(sale: SaleTransaction): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.SALES, sale.id);
-    await setDoc(ref, sale, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(sale), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving sale:', err);
@@ -144,7 +148,7 @@ export async function firestoreSaveSale(sale: SaleTransaction): Promise<void> {
 export async function firestoreSavePayment(payment: PaymentSubmission): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.PAYMENTS, payment.id);
-    await setDoc(ref, payment, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(payment), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving payment submission:', err);
@@ -154,7 +158,7 @@ export async function firestoreSavePayment(payment: PaymentSubmission): Promise<
 export async function firestoreSaveWorkout(workout: WorkoutSessionPlan): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.WORKOUTS, workout.id);
-    await setDoc(ref, workout, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(workout), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving workout plan:', err);
@@ -173,7 +177,7 @@ export async function firestoreDeleteWorkout(id: string): Promise<void> {
 export async function firestoreSaveBMIRecord(bmi: BMIRecord): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.BMI, bmi.id);
-    await setDoc(ref, bmi, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(bmi), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving BMI record:', err);
@@ -183,7 +187,7 @@ export async function firestoreSaveBMIRecord(bmi: BMIRecord): Promise<void> {
 export async function firestoreSaveReward(reward: LoyaltyReward): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.REWARDS, reward.id);
-    await setDoc(ref, reward, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(reward), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving reward:', err);
@@ -202,7 +206,7 @@ export async function firestoreDeleteReward(id: string): Promise<void> {
 export async function firestoreSaveSettings(settings: GymSettings): Promise<void> {
   try {
     const ref = doc(db, FIRESTORE_COLLECTIONS.SETTINGS, 'primary_config');
-    await setDoc(ref, settings, { merge: true });
+    await setDoc(ref, sanitizeForFirestore(settings), { merge: true });
     updateSyncStatus({ status: 'connected', lastSyncedAt: new Date().toLocaleTimeString() });
   } catch (err: any) {
     console.warn('[Firestore] Error saving settings:', err);
@@ -219,7 +223,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (usersStr) {
       const users: User[] = JSON.parse(usersStr);
       for (const u of users) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.USERS, u.id), u, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.USERS, u.id), sanitizeForFirestore(u));
       }
     }
 
@@ -228,7 +232,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (attStr) {
       const atts: AttendanceRecord[] = JSON.parse(attStr);
       for (const a of atts) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.ATTENDANCE, a.id), a, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.ATTENDANCE, a.id), sanitizeForFirestore(a), { merge: true });
       }
     }
 
@@ -237,7 +241,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (prodStr) {
       const prods: ProductItem[] = JSON.parse(prodStr);
       for (const p of prods) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.PRODUCTS, p.id), p, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.PRODUCTS, p.id), sanitizeForFirestore(p), { merge: true });
       }
     }
 
@@ -246,7 +250,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (salesStr) {
       const sales: SaleTransaction[] = JSON.parse(salesStr);
       for (const s of sales) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.SALES, s.id), s, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.SALES, s.id), sanitizeForFirestore(s), { merge: true });
       }
     }
 
@@ -255,7 +259,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (payStr) {
       const payments: PaymentSubmission[] = JSON.parse(payStr);
       for (const p of payments) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.PAYMENTS, p.id), p, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.PAYMENTS, p.id), sanitizeForFirestore(p), { merge: true });
       }
     }
 
@@ -264,7 +268,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (workStr) {
       const workouts: WorkoutSessionPlan[] = JSON.parse(workStr);
       for (const w of workouts) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.WORKOUTS, w.id), w, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.WORKOUTS, w.id), sanitizeForFirestore(w), { merge: true });
       }
     }
 
@@ -273,7 +277,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (bmiStr) {
       const bmis: BMIRecord[] = JSON.parse(bmiStr);
       for (const b of bmis) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.BMI, b.id), b, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.BMI, b.id), sanitizeForFirestore(b), { merge: true });
       }
     }
 
@@ -282,7 +286,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     if (rewStr) {
       const rews: LoyaltyReward[] = JSON.parse(rewStr);
       for (const r of rews) {
-        await setDoc(doc(db, FIRESTORE_COLLECTIONS.REWARDS, r.id), r, { merge: true });
+        await setDoc(doc(db, FIRESTORE_COLLECTIONS.REWARDS, r.id), sanitizeForFirestore(r), { merge: true });
       }
     }
 
@@ -290,7 +294,7 @@ export async function pushAllLocalDataToFirestore(): Promise<{ success: boolean;
     const setStr = localStorage.getItem('olympus_settings');
     if (setStr) {
       const sets: GymSettings = JSON.parse(setStr);
-      await setDoc(doc(db, FIRESTORE_COLLECTIONS.SETTINGS, 'primary_config'), sets, { merge: true });
+      await setDoc(doc(db, FIRESTORE_COLLECTIONS.SETTINGS, 'primary_config'), sanitizeForFirestore(sets), { merge: true });
     }
 
     const time = new Date().toLocaleTimeString();
@@ -382,6 +386,10 @@ export function initFirestoreRealtimeSync(): () => void {
         if (!snapshot.empty) {
           const docData = snapshot.docs[0].data() as GymSettings;
           if (docData && docData.gymName) {
+            if (docData.address && docData.address.includes('Metro Manila')) {
+              docData.address = 'Odiongan, Romblon, Philippines';
+              void firestoreSaveSettings(docData);
+            }
             localStorage.setItem('olympus_settings', JSON.stringify(docData));
             window.dispatchEvent(new CustomEvent('ironcore-data-changed'));
           }

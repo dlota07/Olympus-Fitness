@@ -24,6 +24,7 @@ import { UserCheck, LogIn, UserPlus, Download, Dumbbell, Clock } from 'lucide-re
 import { initFirestoreRealtimeSync } from './services/firestoreSync';
 import { LoginPage } from './components/auth/LoginPage';
 import { SplashScreen } from './components/common/SplashScreen';
+import gymAppBackdrop from './assets/images/gym_app_backdrop_1797070710065.jpg';
 
 export default function App() {
   const [showSplash, setShowSplash] = useState<boolean>(true);
@@ -176,7 +177,7 @@ export default function App() {
       {/* Subtle Gym Workout Silhouette Background across App */}
       <div className="fixed inset-0 lg:left-72 z-0 pointer-events-none">
         <img
-          src="/src/assets/images/gym_app_backdrop_1797070710065.jpg"
+          src={gymAppBackdrop}
           alt="Gym workout silhouette backdrop"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-bottom opacity-30"

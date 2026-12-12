@@ -17,6 +17,7 @@ import {
 import { User } from '../../types';
 import { GymStorage } from '../../services/storage';
 import { OlympusLogo } from '../common/OlympusLogo';
+import gymLoginSilhouette from '../../assets/images/gym_login_silhouette_1797070708844.jpg';
 
 interface LoginPageProps {
   onLoginSuccess: (user: User) => void;
@@ -213,7 +214,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       {/* Full-bleed Gym Workout Silhouette Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <img
-          src="/src/assets/images/gym_login_silhouette_1797070708844.jpg"
+          src={gymLoginSilhouette}
           alt="Athletes working out in gym silhouette"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center opacity-55"
